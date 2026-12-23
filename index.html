@@ -1,36 +1,32 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>School Video Player | Yash</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  padding: 16px;
-  font-family: Arial, sans-serif;
+  padding: 12px;
   background: #f1f3f5;
+  font-family: Arial, sans-serif;
 }
 
 .app {
-  width: 96%;
+  width: 100%;
   max-width: 1500px;
-  margin: 20px auto;
+  margin: 15px auto;
+  padding: 22px;
   background: white;
-  padding: 24px;
-  border-radius: 16px;
+  border-radius: 15px;
 }
 
 h1 {
   text-align: center;
-  font-size: 32px;
-  margin: 10px 0 20px;
+  font-size: 30px;
 }
 
 .credit {
@@ -38,37 +34,27 @@ h1 {
   color: #24765f;
   font-size: 23px;
   font-weight: 800;
-  margin-top: -10px;
   margin-bottom: 28px;
-  letter-spacing: 0.5px;
-}
-
-p {
-  font-size: 19px;
 }
 
 input {
   width: 100%;
-  padding: 16px;
-  font-size: 18px;
+  padding: 15px;
   border: 1px solid #ccc;
   border-radius: 9px;
-  margin: 10px 0;
+  font-size: 17px;
 }
 
 button {
+  width: 100%;
   padding: 15px;
-  font-size: 18px;
-  border: none;
+  margin-top: 12px;
+  border: 0;
   border-radius: 9px;
   background: #24765f;
   color: white;
+  font-size: 18px;
   cursor: pointer;
-  margin-top: 10px;
-}
-
-.play-btn, .full-btn {
-  width: 100%;
 }
 
 .full-btn {
@@ -78,11 +64,10 @@ button {
 .player {
   width: 100%;
   aspect-ratio: 16 / 9;
-  margin-top: 22px;
+  margin-top: 20px;
   background: #111;
-  border-radius: 12px;
   overflow: hidden;
-  display: flex;
+  border-radius: 10px;
 }
 
 .player iframe,
@@ -96,44 +81,19 @@ button {
   width: 100vw;
   height: 100vh;
   aspect-ratio: auto;
-  margin: 0;
   border-radius: 0;
 }
 
-.player:fullscreen iframe,
-.player:fullscreen video {
-  width: 100%;
-  height: 100%;
-}
-
 #message {
-  color: #bd3434;
-  font-size: 16px;
+  color: #c0392b;
+  font-size: 15px;
 }
 
-@media (max-width: 600px) {
-  body {
-    padding: 5px;
-  }
-
-  .app {
-    width: 100%;
-    padding: 15px;
-    margin: 5px auto;
-  }
-
-  h1 {
-    font-size: 25px;
-  }
-
-  .credit {
-    font-size: 23px;
-  }
-
-  .player {
-    border-radius: 7px;
-  }
+@media(max-width:600px) {
+  .app { padding: 15px; }
+  h1 { font-size: 25px; }
 }
+
 </style>
 </head>
 
@@ -143,9 +103,7 @@ button {
 
 <h1>School Video Player</h1>
 
-<div class="credit">
-  Built by Yash
-</div>
+<div class="credit">Built by Yash</div>
 
 <p>Paste your video link</p>
 
@@ -155,16 +113,14 @@ button {
   placeholder="Paste YouTube or MP4 link"
 >
 
-<button class="play-btn" onclick="playVideo()">
-  ▶ Play Video
-</button>
+<button onclick="playVideo()">▶ Play Video</button>
 
 <p id="message"></p>
 
 <div class="player" id="player"></div>
 
 <button class="full-btn" onclick="fullScreen()">
-  ⛶ TV Full Screen
+  TV Full Screen
 </button>
 
 </div>
@@ -180,35 +136,43 @@ function playVideo() {
   player.innerHTML = "";
   message.textContent = "";
 
+  if (!link) {
+    message.textContent = "Please paste a video link.";
+    return;
+  }
+
   try {
 
     const url = new URL(link);
 
-    if (!["https:", "http:"].includes(url.protocol)) {
-      throw new Error();
+    if (url.protocol !== "https:" && url.protocol !== "http:") {
+      throw new Error("Invalid URL");
     }
 
-    let videoId = null;
+    const host = url.hostname.toLowerCase();
+    let videoId = "";
 
-    if (url.hostname === "youtu.be") {
-      videoId = url.pathname.slice(1);
+    if (host === "youtu.be") {
+      videoId = url.pathname.split("/")[1] || "";
     }
 
     if (
-      ["youtube.com", "www.youtube.com", "m.youtube.com",
-       "youtube-nocookie.com", "www.youtube-nocookie.com"]
-      .includes(url.hostname)
+      host === "youtube.com" ||
+      host === "www.youtube.com" ||
+      host === "m.youtube.com" ||
+      host === "youtube-nocookie.com" ||
+      host === "www.youtube-nocookie.com"
     ) {
 
       if (url.pathname === "/watch") {
-        videoId = url.searchParams.get("v");
+        videoId = url.searchParams.get("v") || "";
       }
 
       if (
         url.pathname.startsWith("/embed/") ||
         url.pathname.startsWith("/shorts/")
       ) {
-        videoId = url.pathname.split("/")[2];
+        videoId = url.pathname.split("/")[2] || "";
       }
     }
 
@@ -217,10 +181,12 @@ function playVideo() {
       const iframe = document.createElement("iframe");
 
       iframe.src =
-        "https://www.youtube.com/embed/" + videoId + "?controls=1&rel=0";
+        "https://www.youtube-nocookie.com/embed/" + videoId;
+
+      iframe.title = "YouTube Video Player";
 
       iframe.allow =
-        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+        "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen";
 
       iframe.allowFullscreen = true;
 
@@ -243,23 +209,38 @@ function playVideo() {
     }
 
     message.textContent =
-      "Unsupported link. Please use YouTube or direct video link.";
+      "Unsupported link. Use a YouTube or direct MP4 video link.";
 
   } catch (error) {
 
-    message.textContent = "Please enter a valid video link.";
+    message.textContent =
+      "Invalid video link. Please check the URL.";
 
   }
 }
-
 
 function fullScreen() {
+
   const player = document.getElementById("player");
 
+  if (!player.hasChildNodes()) {
+    document.getElementById("message").textContent =
+      "First play a video.";
+    return;
+  }
+
   if (player.requestFullscreen) {
-    player.requestFullscreen();
-  } else if (player.webkitRequestFullscreen) {
-    player.webkitRequestFullscreen();
+    player.requestFullscreen().catch(function() {
+      document.getElementById("message").textContent =
+        "Fullscreen is not supported here.";
+    });
+  } else {
+    document.getElementById("message").textContent =
+      "Fullscreen is not supported in this browser.";
   }
 }
-  
+
+</script>
+
+</body>
+</html>
