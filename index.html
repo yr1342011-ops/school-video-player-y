@@ -6,7 +6,9 @@
 <title>School Video Player | Yash</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -65,23 +67,42 @@ button {
   width: 100%;
   aspect-ratio: 16 / 9;
   margin-top: 20px;
-  background: #111;
+  background: #000;
   overflow: hidden;
   border-radius: 10px;
 }
 
 .player iframe,
 .player video {
+  display: block;
   width: 100%;
   height: 100%;
   border: 0;
 }
 
-.player:fullscreen {
+.player video {
+  object-fit: contain;
+}
+
+/* TV Full Screen Mode */
+.player:fullscreen,
+.player:-webkit-full-screen {
   width: 100vw;
   height: 100vh;
   aspect-ratio: auto;
+  margin: 0;
+  padding: 0;
   border-radius: 0;
+  background: #000;
+}
+
+.player:fullscreen iframe,
+.player:fullscreen video,
+.player:-webkit-full-screen iframe,
+.player:-webkit-full-screen video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 #message {
@@ -90,10 +111,14 @@ button {
 }
 
 @media(max-width:600px) {
-  .app { padding: 15px; }
-  h1 { font-size: 25px; }
-}
+  .app {
+    padding: 15px;
+  }
 
+  h1 {
+    font-size: 25px;
+  }
+}
 </style>
 </head>
 
@@ -101,27 +126,27 @@ button {
 
 <div class="app">
 
-<h1>School Video Player</h1>
+  <h1>School Video Player</h1>
 
-<div class="credit">Built by Yash</div>
+  <div class="credit">Built by Yash</div>
 
-<p>Paste your video link</p>
+  <p>Paste your video link</p>
 
-<input
-  id="videoLink"
-  type="url"
-  placeholder="Paste YouTube or MP4 link"
->
+  <input
+    id="videoLink"
+    type="url"
+    placeholder="Paste YouTube or MP4 link"
+  >
 
-<button onclick="playVideo()">▶ Play Video</button>
+  <button onclick="playVideo()">▶ Play Video</button>
 
-<p id="message"></p>
+  <p id="message"></p>
 
-<div class="player" id="player"></div>
+  <div class="player" id="player"></div>
 
-<button class="full-btn" onclick="fullScreen()">
-  TV Full Screen
-</button>
+  <button class="full-btn" onclick="fullScreen()">
+    TV Full Screen
+  </button>
 
 </div>
 
@@ -191,7 +216,6 @@ function playVideo() {
       iframe.allowFullscreen = true;
 
       player.appendChild(iframe);
-
       return;
     }
 
@@ -202,9 +226,9 @@ function playVideo() {
       video.src = url.href;
       video.controls = true;
       video.playsInline = true;
+      video.preload = "metadata";
 
       player.appendChild(video);
-
       return;
     }
 
@@ -222,21 +246,39 @@ function playVideo() {
 function fullScreen() {
 
   const player = document.getElementById("player");
+  const message = document.getElementById("message");
 
   if (!player.hasChildNodes()) {
-    document.getElementById("message").textContent =
-      "First play a video.";
+    message.textContent = "First play a video.";
     return;
   }
 
-  if (player.requestFullscreen) {
-    player.requestFullscreen().catch(function() {
-      document.getElementById("message").textContent =
-        "Fullscreen is not supported here.";
-    });
+  const request =
+    player.requestFullscreen ||
+    player.webkitRequestFullscreen;
+
+  if (request) {
+
+    try {
+      const result = request.call(player);
+
+      if (result && typeof result.catch === "function") {
+        result.catch(function() {
+          message.textContent =
+            "Fullscreen is not supported here.";
+        });
+      }
+
+    } catch (error) {
+      message.textContent =
+        "Could not open fullscreen mode.";
+    }
+
   } else {
-    document.getElementById("message").textContent =
+
+    message.textContent =
       "Fullscreen is not supported in this browser.";
+
   }
 }
 
